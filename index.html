@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CoolService | Ремонт холодильников и кондиционеров</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ================================================ -->
+<!-- БЛОК: ШАПКА С ПРИЗЫВОМ (HERO SECTION)              -->
+<!-- Имя блока: HERO_BANNER                            -->
+<!-- ================================================ -->
+<header class="hero">
+    <div class="container">
+        <h1>❄️  CoolService</h1>
+        <p>Профессиональный ремонт холодильников, кондиционеров и охлаждающего оборудования</p>
+        <a href="#order" class="btn btn-large">Оставить заявку →</a>
+    </div>
+</header>
+
+<div class="container">
+    <!-- ================================================ -->
+    <!-- БЛОК: ПРЕИМУЩЕСТВА (BENEFITS)                    -->
+    <!-- Имя блока: BENEFITS_GRID                         -->
+    <!-- ================================================ -->
+    <section class="benefits">
+        <h2>Почему выбирают нас?</h2>
+        <div class="benefits-grid">
+            <div class="card">🔧  <strong>Бесплатная диагностика</strong><br>При ремонте</div>
+            <div class="card">⚡ <strong>Выезд за 1 час</strong><br>По всему городу</div>
+            <div class="card">📅  <strong>Гарантия до 2 лет</strong><br>На все работы</div>
+            <div class="card">💰 <strong>Цены от 500₽</strong><br>Прозрачная смета</div>
+        </div>
+    </section>
+
+    <!-- ================================================ -->
+    <!-- БЛОК: ФОРМА ЗАЯВКИ (ORDER FORM)                  -->
+    <!-- Имя блока: REQUEST_FORM                          -->
+    <!-- ================================================ -->
+    <section id="order" class="order-form">
+        <h2>🚀  Заказать ремонт</h2>
+        <form id="requestForm">
+            <input type="text" id="reqName" placeholder="Ваше имя *" required>
+            <input type="tel" id="reqPhone" placeholder="Телефон *" required>
+            <select id="reqType">
+                <option value="refrigerator">❄️  Холодильник</option>
+                <option value="ac">🌬️  Кондиционер</option>
+                <option value="freezer">🧊  Морозильная камера</option>
+                <option value="other">🔧  Другое</option>
+            </select>
+            <textarea id="reqMessage" rows="3" placeholder="Опишите проблему..."></textarea>
+            <button type="submit" class="btn btn-primary">Отправить заявку</button>
+        </form>
+        <div id="formMessage" class="message"></div>
+    </section>
+
+    <!-- ================================================ -->
+    <!-- БЛОК: ОТЗЫВЫ КЛИЕНТОВ (REVIEWS)                  -->
+    <!-- Имя блока: PUBLIC_REVIEWS                        -->
+    <!-- ================================================ -->
+    <section class="reviews">
+        <h2>⭐ Отзывы наших клиентов</h2>
+        <div id="reviewsList" class="reviews-grid">
+            <div class="loading">Загрузка отзывов...</div>
+        </div>
+        <button id="showReviewFormBtn" class="btn btn-secondary">✍️  Оставить отзыв</button>
+    </section>
+
+    <!-- ================================================ -->
+    <!-- БЛОК: МОДАЛЬНОЕ ОКНО ДЛЯ ОТЗЫВА                   -->
+    <!-- Имя блока: REVIEW_MODAL                          -->
+    <!-- ================================================ -->
+    <div id="reviewModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h3>Ваш отзыв</h3>
+            <input type="text" id="reviewAuthor" placeholder="Ваше имя *">
+            <select id="reviewRating">
+                <option value="5">⭐⭐⭐⭐⭐ (5)</option>
+                <option value="4">⭐⭐⭐⭐ (4)</option>
+                <option value="3">⭐⭐⭐ (3)</option>
+                <option value="2">⭐⭐ (2)</option>
+                <option value="1">⭐ (1)</option>
+            </select>
+16:41
+<textarea id="reviewText" rows="4" placeholder="Расскажите о нашем сервисе... *"></textarea>
+            <button id="submitReviewBtn" class="btn btn-primary">Отправить отзыв</button>
+        </div>
+    </div>
+</div>
+
+<!-- ================================================ -->
+<!-- БЛОК: ПОДВАЛ САЙТА (FOOTER)                      -->
+<!-- Имя блока: FOOTER                                 -->
+<!-- ================================================ -->
+<footer>
+    <p>© CoolService — ремонт охлаждающего оборудования | Работаем круглосуточно</p>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Админ-панель CoolService</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .admin-tabs { display: flex; gap: 10px; margin: 20px 0; flex-wrap: wrap; }
+        .tab-btn { padding: 12px 24px; background: #333; color: white; border: none; border-radius: 30px; cursor: pointer; }
+        .tab-btn.active { background: #00b4d8; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .request-item, .review-item { background: #f9f9f9; margin: 15px 0; padding: 15px; border-radius: 12px; }
+        .status-badge { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 12px; }
+        .status-new { background: #ffd166; }
+        .status-progress { background: #4ea8de; color: white; }
+        .status-completed { background: #06d6a0; }
+        button.small { padding: 5px 12px; font-size: 12px; margin: 5px; cursor: pointer; }
+        .delete-btn { background: #dc3545; color: white; border: none; border-radius: 20px; }
+        .approve-btn { background: #28a745; color: white; border: none; border-radius: 20px; }
+        .stat-card { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 20px; border-radius: 20px; margin-bottom: 20px; }
+        .stat-number { font-size: 2rem; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔧  Админ-панель CoolService</h1>
+        
+        <!-- Статистика -->
+        <div class="stat-card" id="statsPanel">
+            <h3>📊  Статистика</h3>
+            <div id="statsContent">Загрузка...</div>
+        </div>
+        
+        <!-- Вкладки -->
+        <div class="admin-tabs">
+            <button class="tab-btn active" data-tab="requests">📋 Заявки</button>
+            <button class="tab-btn" data-tab="reviews">⭐ Отзывы (модерация)</button>
+        </div>
+
+        <!-- Вкладка заявок -->
+        <div id="requestsTab" class="tab-content active">
+            <h2>Заявки на ремонт</h2>
+            <div id="adminRequestsList">Загрузка...</div>
+        </div>
+
+        <!-- Вкладка отзывов -->
+        <div id="reviewsTab" class="tab-content">
+            <h2>Неодобренные отзывы (ожидают модерации)</h2>
+            <div id="pendingReviewsList">Загрузка...</div>
+            <h2>Одобренные отзывы</h2>
+            <div id="approvedReviewsList">Загрузка...</div>
+        </div>
+    </div>
+    <script src="admin.js"></script>
+</body>
+</html>
+<style>
+/* ================================================ */
+/* БЛОК: ГЛОБАЛЬНЫЕ СБРОСЫ И БАЗОВЫЕ СТИЛИ          */
+/* Имя блока: GLOBAL_RESET                          */
+/* ================================================ */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+}
+
+body {
+    background: #f0f7ff;
+    color: #1e2a3e;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+/* ================================================ */
+/* БЛОК: ГЕРОЙ-БАННЕР (ШАПКА)                       */
+/* Имя блока: HERO_SECTION                          */
+/* ================================================ */
+.hero {
+    background: linear-gradient(135deg, #0b3b5f, #1b6b87);
+    color: white;
+    text-align: center;
+    padding: 80px 20px;
+    border-radius: 0 0 40px 40px;
+}
+.hero h1 { font-size: 3rem; margin-bottom: 15px; }
+
+/* ================================================ */
+/* БЛОК: КНОПКИ (BUTTONS)                           */
+/* Имя блока: BUTTON_STYLES                         */
+/* ================================================ */
+.btn {
+    display: inline-block;
+    background: #ffb703;
+    color: #1e2a3e;
+    padding: 12px 28px;
+    border-radius: 40px;
+    text-decoration: none;
+    font-weight: bold;
+    border: none;
+    cursor: pointer;
+    transition: 0.2s;
+}
+.btn-large { font-size: 1.2rem; padding: 15px 35px; }
+.btn-primary { background: #00b4d8; color: white; }
+.btn-secondary { background: #6c757d; color: white; margin-top: 15px; }
+.btn:hover { transform: translateY(-2px); filter: brightness(1.05); }
+
+/* ================================================ */
+/* БЛОК: СЕТКА ПРЕИМУЩЕСТВ (BENEFITS GRID)          */
+/* Имя блока: BENEFITS_GRID                         */
+/* ================================================ */
+.benefits-grid, .reviews-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 25px;
+    margin: 40px 0;
+}
+.card {
+    background: white;
+    padding: 25px;
+    border-radius: 24px;
+    text-align: center;
+    box-shadow: 0 6px 14px rgba(0,0,0,0.05);
+    font-size: 1.1rem;
+}
+
+/* ================================================ */
+/* БЛОК: ФОРМА ЗАЯВКИ (FORM STYLES)                 */
+/* Имя блока: FORM_STYLES                           */
+/* ================================================ */
+.order-form {
+    background: white;
+    padding: 30px;
+    border-radius: 32px;
+    margin: 40px 0;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+}
+input, select, textarea {
+    width: 100%;
+    padding: 14px;
+    margin: 10px 0;
+    border: 1px solid #ddd;
+    border-radius: 20px;
+    font-size: 16px;
+}
+
+.message {
+    margin-top: 15px;
+    padding: 12px;
+    border-radius: 20px;
+}
+.success { background: #d1e7dd; color: #0f5132; }
+.error { background: #f8d7da; color: #842029; }
+
+/* ================================================ */
+/* БЛОК: КАРТОЧКИ ОТЗЫВОВ (REVIEW CARDS)            */
+/* Имя блока: REVIEW_CARDS                          */
+/* ================================================ */
+.review-card {
+    background: white;
+    padding: 20px;
+    border-radius: 20px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+}
+.review-card h4 { color: #00b4d8; margin-bottom: 8px; }
+.rating { color: gold; font-size: 1.2rem; }
+
+/* ================================================ */
+/* БЛОК: МОДАЛЬНОЕ ОКНО (MODAL)                     */
+/* Имя блока: MODAL_POPUP                           */
+/* ================================================ */
+.modal {
+    display: none;
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(0,0,0,0.5);
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+.modal-content {
+    background: white;
+    padding: 30px;
+    border-radius: 32px;
+    width: 90%;
+    max-width: 500px;
+    position: relative;
+}
+.close {
+    position: absolute;
+    right: 20px; top: 15px;
+    font-size: 28px;
+    cursor: pointer;
+
+}
+
+/* ================================================ */
+/* БЛОК: ПОДВАЛ (FOOTER)                            */
+/* Имя блока: FOOTER_STYLES                         */
+/* ================================================ */
+footer {
+    background: #0b3b5f;
+    color: white;
+    text-align: center;
+    padding: 30px;
+    margin-top: 60px;
+}
+
+/* ================================================ */
+/* БЛОК: АДАПТИВ ДЛЯ МОБИЛЬНЫХ УСТРОЙСТВ            */
+/* Имя блока: MOBILE_RESPONSIVE                     */
+/* ================================================ */
+@media (max-width: 768px) {
+    .hero h1 { font-size: 2rem; }
+    .container { padding: 15px; }
+    .btn-large { padding: 10px 20px; }
+}
+</style>
+<script>
+// ================================================
+// БЛОК: ИНИЦИАЛИЗАЦИЯ ХРАНИЛИЩА
+// Имя блока: STORAGE_INIT
+// Что делает: Создаёт начальные данные в localStorage
+// ================================================
+function initializeData() {
+    if (!localStorage.getItem('requests')) {
+        const initialRequests = [
+            {
+                id: 1,
+                name: 'Иван Петров',
+                phone: '+7 (999) 123-45-67',
+                equipment_type: 'refrigerator',
+                message: 'Холодильник не морозит, компрессор гудит',
+                status: 'new',
+                created_at: new Date().toISOString()
+            },
+            {
+                id: 2,
+                name: 'Мария Сидорова',
+                phone: '+7 (888) 765-43-21',
+                equipment_type: 'ac',
+                message: 'Кондиционер дует тёплым воздухом',
+                status: 'in_progress',
+                created_at: new Date().toISOString()
+            }
+        ];
+        localStorage.setItem('requests', JSON.stringify(initialRequests));
+    }
+    
+    if (!localStorage.getItem('reviews')) {
+        const initialReviews = [
+            {
+                id: 1,
+                author: 'Алексей',
+                rating: 5,
+                text: 'Отремонтировали кондиционер за 2 часа! Спасибо!',
+                is_approved: true,
+                created_at: new Date().toISOString()
+            },
+            {
+                id: 2,
+                author: 'Ольга',
+                rating: 4,
+                text: 'Хороший сервис, холодильник работает как новый',
+                is_approved: true,
+                created_at: new Date().toISOString()
+            }
+        ];
+        localStorage.setItem('reviews', JSON.stringify(initialReviews));
+    }
+}
+
+// ================================================
+// БЛОК: ЗАГРУЗКА ОТЗЫВОВ
+// Имя блока: LOAD_REVIEWS
+// ================================================
+function loadReviews() {
+    const reviews = JSON.parse(localStorage.getItem('reviews') || '[]');
+    const approvedReviews = reviews.filter(r => r.is_approved === true);
+    const container = document.getElementById('reviewsList');
+    
+    if (approvedReviews.length === 0) {
+        container.innerHTML = '<p>Пока нет отзывов. Будьте первым!</p>';
+        return;
+    }
+    
+    container.innerHTML = approvedReviews.map(r => `
+        <div class="review-card">
+            <h4>${escapeHtml(r.author)}</h4>
+            <div class="rating">${'⭐'.repeat(r.rating)}</div>
+            <p>${escapeHtml(r.text)}</p>
+            <small>${new Date(r.created_at).toLocaleDateString()}</small>
+        </div>
+    `).join('');
+}
+
+// ================================================
+// БЛОК: ОТПРАВКА ЗАЯВКИ
+// Имя блока: SUBMIT_REQUEST
+// ================================================
+document.getElementById('requestForm')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    
+    const name = document.getElementById('reqName').value;
+    const phone = document.getElementById('reqPhone').value;
+    const equipment_type = document.getElementById('reqType').value;
+    const message = document.getElementById('reqMessage').value;
+    const msgDiv = document.getElementById('formMessage');
+    
+    if (!name || !phone) {
+        msgDiv.className = 'message error';
+        msgDiv.innerText = '❌ Заполните имя и телефон';
+        return;
+    }
+    
+    const requests = JSON.parse(localStorage.getItem('requests') || '[]');
+    const newRequest = {
+        id: Date.now(),
+        name: name,
+        phone: phone,
+        equipment_type: equipment_type,
+        message: message,
+        status: 'new',
+        created_at: new Date().toISOString()
+    };
+    
+    requests.push(newRequest);
+    localStorage.setItem('requests', JSON.stringify(requests));
+    
+    msgDiv.className = 'message success';
+    msgDiv.innerText = '✅ Заявка отправлена! Мы свяжемся с вами.';
+    document.getElementById('requestForm').reset();
+});
+
+// ================================================
+// БЛОК: МОДАЛЬНОЕ ОКНО ДЛЯ ОТЗЫВА
+// Имя блока: REVIEW_MODAL_CONTROLS
+// ================================================
+const modal = document.getElementById('reviewModal');
+document.getElementById('showReviewFormBtn')?.addEventListener('click', () => {
+    modal.style.display = 'flex';
+});
+document.querySelector('.close')?.addEventListener('click', () => {
+    modal.style.display = 'none';
+});
+
+document.getElementById('submitReviewBtn')?.addEventListener('click', () => {
+    const author = document.getElementById('reviewAuthor').value;
+    const rating = parseInt(document.getElementById('reviewRating').value);
+    const text = document.getElementById('reviewText').value;
+    
+    if (!author || !text) {
+        alert('Заполните имя и текст отзыва');
+        return;
+    }
+    
+    const reviews = JSON.parse(localStorage.getItem('reviews') || '[]');
+    const newReview = {
+        id: Date.now(),
+        author: author,
+        rating: rating,
+        text: text,
+        is_approved: false,
+        created_at: new Date().toISOString()
+    };
+    
+    reviews.push(newReview);
+    localStorage.setItem('reviews', JSON.stringify(reviews));
+    
+    alert('✅ Отзыв отправлен на модерацию!');
+    modal.style.display = 'none';
+    document.getElementById('reviewAuthor').value = '';
+    document.getElementById('reviewText').value = '';
+    loadReviews();
+});
+
+// ================================================
+// БЛОК: ЗАЩИТА ОТ XSS
+// Имя блока: ESCAPE_HTML
+// ================================================
+function escapeHtml(str) {
+    if (!str) return '';
+    return str.replace(/[&<>]/g, function(m) {
+        if (m === '&') return '&amp;';
+        if (m === '<') return '&lt;';
+        if (m === '>') return '&gt;';
+        return m;
+    });
+}
+
+// ================================================
+// БЛОК: ЗАПУСК ПРИ ЗАГРУЗКЕ
+// Имя блока: INIT
+// ================================================
+initializeData();
+loadReviews();
+</script>
+<script>
+// ================================================
+// БЛОК: ЗАГРУЗКА И ОТОБРАЖЕНИЕ ЗАЯВОК
+// Имя блока: ADMIN_LOAD_REQUESTS
+// ================================================
+function loadRequests() {
+    const requests = JSON.parse(localStorage.getItem('requests') || '[]');
+    const container = document.getElementById('adminRequestsList');
+    
+    if (requests.length === 0) {
+        container.innerHTML = '<p>Нет заявок</p>';
+        return;
+    }
+    
+    const statusMap = {
+        'new': '🟡  Новая',
+        'in_progress': '🔵  В работе',
+        'completed': '🟢  Выполнена'
+    };
+    
+    container.innerHTML = requests.map(req => `
+        <div class="request-item" data-id="${req.id}">
+            <strong>${escapeHtml(req.name)}</strong> (${escapeHtml(req.phone)})<br>
+            <strong>Оборудование:</strong> ${getEquipmentName(req.equipment_type)}<br>
+            <strong>Проблема:</strong> ${escapeHtml(req.message) || '—'}<br>
+            <strong>Дата:</strong> ${new Date(req.created_at).toLocaleString()}<br>
+            <strong>Статус:</strong> 
+            <select class="status-select" data-id="${req.id}">
+                <option value="new" ${req.status === 'new' ? 'selected' : ''}>🟡  Новая</option>
+                <option value="in_progress" ${req.status === 'in_progress' ? 'selected' : ''}>🔵  В работе</option>
+                <option value="completed" ${req.status === 'completed' ? 'selected' : ''}>🟢  Выполнена</option>
+            </select>
+            <button class="small delete-btn" data-id="${req.id}" data-type="request">🗑️  Удалить</button>
+        </div>
+    `).join('');
+    
+    // Добавляем обработчики смены статуса
+    document.querySelectorAll('.status-select').forEach(select => {
+        select.addEventListener('change', (e) => {
+            const id = parseInt(select.dataset.id);
+            const newStatus = select.value;
+            updateRequestStatus(id, newStatus);
+        });
+    });
+    
+    // Добавляем обработчики удаления
+    document.querySelectorAll('.delete-btn[data-type="request"]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            const id = parseInt(btn.dataset.id);
+            if (confirm('Удалить заявку?')) {
+                deleteRequest(id);
+            }
+        });
+    });
+}
+
+// ================================================
+// БЛОК: ОБНОВЛЕНИЕ СТАТУСА ЗАЯВКИ
+// Имя блока: UPDATE_REQUEST_STATUS
+// ================================================
+function updateRequestStatus(id, newStatus) {
+    const requests = JSON.parse(localStorage.getItem('requests') || '[]');
+    const request = requests.find(r => r.id === id);
+    if (request) {
+        request.status = newStatus;
+        localStorage.setItem('requests', JSON.stringify(requests));
+        loadRequests();
+        loadStats();
+    }
+}
+
+// ================================================
+// БЛОК: УДАЛЕНИЕ ЗАЯВКИ
+// Имя блока: DELETE_REQUEST
+// ================================================
+function deleteRequest(id) {
+    let requests = JSON.parse(localStorage.getItem('requests') || '[]');
+    requests = requests.filter(r => r.id !== id);
+    localStorage.setItem('requests', JSON.stringify(requests));
+    loadRequests();
+    loadStats();
+}
+
+// ================================================
+// БЛОК: ЗАГРУЗКА И ОТОБРАЖЕНИЕ ОТЗЫВОВ (МОДЕРАЦИЯ)
+// Имя блока: ADMIN_LOAD_REVIEWS
+// ================================================
+function loadReviews() {
+    const reviews = JSON.parse(localStorage.getItem('reviews') || '[]');
+    const pendingReviews = reviews.filter(r => !r.is_approved);
+    const approvedReviews = reviews.filter(r => r.is_approved);
+    
+    const pendingContainer = document.getElementById('pendingReviewsList');
+    const approvedContainer = document.getElementById('approvedReviewsList');
+    
+    if (pendingReviews.length === 0) {
+        pendingContainer.innerHTML = '<p>Нет отзывов на модерации</p>';
+    } else {
+        pendingContainer.innerHTML = pendingReviews.map(r => `
+
+<div class="review-item" data-id="${r.id}">
+                <strong>${escapeHtml(r.author)}</strong> | Рейтинг: ${'⭐'.repeat(r.rating)}<br>
+                <p>${escapeHtml(r.text)}</p>
+                <small>${new Date(r.created_at).toLocaleString()}</small><br>
+                <button class="small approve-btn" data-id="${r.id}" data-approve="true">✅ Одобрить</button>
+                <button class="small delete-btn" data-id="${r.id}" data-type="review">🗑️  Удалить</button>
+            </div>
+        `).join('');
+    }
+    
+    if (approvedReviews.length === 0) {
+        approvedContainer.innerHTML = '<p>Нет одобренных отзывов</p>';
+    } else {
+        approvedContainer.innerHTML = approvedReviews.map(r => `
+            <div class="review-item" data-id="${r.id}">
+                <strong>${escapeHtml(r.author)}</strong> | Рейтинг: ${'⭐'.repeat(r.rating)}<br>
+                <p>${escapeHtml(r.text)}</p>
+                <small>${new Date(r.created_at).toLocaleString()}</small><br>
+                <button class="small delete-btn" data-id="${r.id}" data-type="review">🗑️  Удалить</button>
+            </div>
+        `).join('');
+    }
+    
+    // Обработчики для одобрения
+    document.querySelectorAll('.approve-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            const id = parseInt(btn.dataset.id);
+            approveReview(id);
+        });
+    });
+    
+    // Обработчики для удаления отзывов
+    document.querySelectorAll('.delete-btn[data-type="review"]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            const id = parseInt(btn.dataset.id);
+            if (confirm('Удалить отзыв?')) {
+                deleteReview(id);
+            }
+        });
+    });
+}
+
+// ================================================
+// БЛОК: ОДОБРЕНИЕ ОТЗЫВА
+// Имя блока: APPROVE_REVIEW
+// ================================================
+function approveReview(id) {
+    const reviews = JSON.parse(localStorage.getItem('reviews') || '[]');
+    const review = reviews.find(r => r.id === id);
+    if (review) {
+        review.is_approved = true;
+        localStorage.setItem('reviews', JSON.stringify(reviews));
+        loadReviews();
+        loadStats();
+    }
+}
+
+// ================================================
+// БЛОК: УДАЛЕНИЕ ОТЗЫВА
+// Имя блока: DELETE_REVIEW
+// ================================================
+function deleteReview(id) {
+    let reviews = JSON.parse(localStorage.getItem('reviews') || '[]');
+    reviews = reviews.filter(r => r.id !== id);
+    localStorage.setItem('reviews', JSON.stringify(reviews));
+    loadReviews();
+    loadStats();
+}
+
+// ================================================
+// БЛОК: СТАТИСТИКА
+// Имя блока: LOAD_STATS
+// ================================================
+function loadStats() {
+    const requests = JSON.parse(localStorage.getItem('requests') || '[]');
+    const reviews = JSON.parse(localStorage.getItem('reviews') || '[]');
+    const approvedReviews = reviews.filter(r => r.is_approved);
+    
+    const statsHtml = `
+        <div class="stat-number">📋 ${requests.length}</div>
+        <div>Всего заявок</div>
+        <hr style="margin: 10px 0; opacity: 0.3;">
+        <div>🟡  Новых: ${requests.filter(r => r.status === 'new').length}</div>
+        <div>🔵  В работе: ${requests.filter(r => r.status === 'in_progress').length}</div>
+        <div>🟢  Выполнено: ${requests.filter(r => r.status === 'completed').length}</div>
+        <hr style="margin: 10px 0; opacity: 0.3;">
+        <div>⭐ Отзывов: ${approvedReviews.length}</div>
+        <div>📝  Средний рейтинг: ${getAverageRating(approvedReviews)}</div>
+    `;
+    
+    document.getElementById('statsContent').innerHTML = statsHtml;
+}
+
+// ================================================
+// БЛОК: СРЕДНИЙ РЕЙТИНГ
+// Имя блока: GET_AVERAGE_RATING
+// ================================================
+function getAverageRating(reviews) {
+    if (reviews.length === 0) return '—';
+
+const sum = reviews.reduce((acc, r) => acc + r.rating, 0);
+    return (sum / reviews.length).toFixed(1);
+}
+
+// ================================================
+// БЛОК: ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ
+// Имя блока: HELPER_FUNCTIONS
+// ================================================
+function getEquipmentName(type) {
+    const types = {
+        'refrigerator': '❄️  Холодильник',
+        'ac': '🌬️  Кондиционер',
+        'freezer': '🧊  Морозильная камера',
+        'other': '🔧  Другое'
+    };
+    return types[type] || type;
+}
+
+function escapeHtml(str) {
+    if (!str) return '';
+    return str.replace(/[&<>]/g, function(m) {
+        if (m === '&') return '&amp;';
+        if (m === '<') return '&lt;';
+        if (m === '>') return '&gt;';
+        return m;
+    });
+}
+
+// ================================================
+// БЛОК: ПЕРЕКЛЮЧЕНИЕ ВКЛАДОК
+// Имя блока: TAB_SWITCHING
+// ================================================
+function initTabs() {
+    const tabs = document.querySelectorAll('.tab-btn');
+    tabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+            const tabName = tab.dataset.tab;
+            tabs.forEach(t => t.classList.remove('active'));
+            tab.classList.add('active');
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.getElementById(`${tabName}Tab`).classList.add('active');
+        });
+    });
+}
+
+// ================================================
+// БЛОК: ИНИЦИАЛИЗАЦИЯ ХРАНИЛИЩА (для админки)
+// Имя блока: ADMIN_STORAGE_INIT
+// ================================================
+function initializeData() {
+    if (!localStorage.getItem('requests')) {
+        const initialRequests = [
+            {
+                id: 1,
+                name: 'Иван Петров',
+                phone: '+7 (999) 123-45-67',
+                equipment_type: 'refrigerator',
+                message: 'Холодильник не морозит, компрессор гудит',
+                status: 'new',
+                created_at: new Date().toISOString()
+            },
+            {
+                id: 2,
+                name: 'Мария Сидорова',
+                phone: '+7 (888) 765-43-21',
+                equipment_type: 'ac',
+                message: 'Кондиционер дует тёплым воздухом',
+                status: 'in_progress',
+                created_at: new Date().toISOString()
+            }
+        ];
+        localStorage.setItem('requests', JSON.stringify(initialRequests));
+    }
+    
+    if (!localStorage.getItem('reviews')) {
+        const initialReviews = [
+            {
+                id: 1,
+                author: 'Алексей',
+                rating: 5,
+                text: 'Отремонтировали кондиционер за 2 часа! Спасибо!',
+                is_approved: true,
+                created_at: new Date().toISOString()
+            },
+            {
+                id: 2,
+                author: 'Ольга',
+                rating: 4,
+                text: 'Хороший сервис, холодильник работает как новый',
+                is_approved: true,
+                created_at: new Date().toISOString()
+            },
+            {
+                id: 3,
+                author: 'Дмитрий',
+                rating: 5,
+                text: 'Отличный сервис! Починили кондиционер за час',
+                is_approved: false,
+                created_at: new Date().toISOString()
+            }
+        ];
+        localStorage.setItem('reviews', JSON.stringify(initialReviews));
+    }
+}
+
+// ================================================
+// БЛОК: ЗАПУСК АДМИНКИ
+// Имя блока: ADMIN_INIT
+// ================================================
+initializeData();
+loadRequests();
+loadReviews();
+loadStats();
+initTabs();
+</script>
+
+
+
+
+
+
